@@ -1,0 +1,56 @@
+[timestart] 0
+[size] 1500 900
+[pos] -1 -1
+*-14.000000 0
+[sst_expanded] 0
+[signals_width] 330
+@200
+-CONTROL
+@28
+systolic_core.clk
+@28
+systolic_core.load_w
+@28
+systolic_core.valid_in
+@28
+systolic_core.swap_in
+@200
+-ACTIVATIONS ENTERING ROWS 0, 1, 2 (SKEW)
+@420
+systolic_core.u_array.row[0].col[0].a_i[7:0]
+@420
+systolic_core.u_array.row[1].col[0].a_i[7:0]
+@420
+systolic_core.u_array.row[2].col[0].a_i[7:0]
+@200
+-SWAP FLAG AND WEIGHT IN PE(0,0), PE(2,2)
+@28
+systolic_core.u_array.row[0].col[0].swap_i
+@420
+systolic_core.u_array.row[0].col[0].w_o[7:0]
+@420
+systolic_core.u_array.row[0].col[0].u_pe.w[7:0]
+@28
+systolic_core.u_array.row[2].col[2].swap_i
+@420
+systolic_core.u_array.row[2].col[2].w_o[7:0]
+@420
+systolic_core.u_array.row[2].col[2].u_pe.w[7:0]
+@200
+-SUMS LEAVING COLUMNS 0, 1, 2 (SKEWED)
+@420
+systolic_core.u_array.row[2].col[0].ps_o[17:0]
+@420
+systolic_core.u_array.row[2].col[1].ps_o[17:0]
+@420
+systolic_core.u_array.row[2].col[2].ps_o[17:0]
+@200
+-SUMS AFTER THE DE-SKEW (ALIGNED)
+@420
+systolic_core.u_deskew.col[0].u_delay.q[17:0]
+@420
+systolic_core.u_deskew.col[1].u_delay.q[17:0]
+@420
+systolic_core.u_deskew.col[2].u_delay.q[17:0]
+@28
+systolic_core.valid_out

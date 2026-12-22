@@ -1,0 +1,47 @@
+X = [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [-1, 0, 1, 0, -1], [2, -2, 2, -2, 2]]
+W = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [-1, -2, -3, -4], [-5, -6, -7, -8]]
+Tile (kt, jt) holds rows 3kt.. and columns 3jt.. of W. Rows are buffer addresses.
+'reads' happen in this cycle, and their data enters the array in the next one.
+'swap' marks the first vector of a tile. '-' under 'array gets' is an invalid cycle.
+
+cycle  state       reads weight row       reads input row    array gets      reads sums  writes sums
+    0  LOAD_FIRST   2 (tile 0,0 row 2)                       -
+    1  LOAD_FIRST   1 (tile 0,0 row 1)                       -
+    2  LOAD_FIRST   0 (tile 0,0 row 0)                       -
+    3  STREAM                              0 (x0 part 0)     -
+    4  STREAM                              1 (x1 part 0)     x0 part 0 swap
+    5  STREAM                              2 (x2 part 0)     x1 part 0
+    6  STREAM                              3 (x3 part 0)     x2 part 0
+    7  STREAM       5 (tile 1,0 row 2)                       x3 part 0
+    8  STREAM       4 (tile 1,0 row 1)                       -
+    9  STREAM       3 (tile 1,0 row 0)                       -
+   10  STREAM                              4 (x0 part 1)     -                           overwrite row 0 = [38, 44, 50]
+   11  STREAM                              5 (x1 part 1)     x0 part 1 swap              overwrite row 1 = [113, 134, 155]
+   12  STREAM                              6 (x2 part 1)     x1 part 1                   overwrite row 2 = [8, 8, 8]
+   13  STREAM                              7 (x3 part 1)     x2 part 1                   overwrite row 3 = [10, 12, 14]
+   14  STREAM       8 (tile 0,1 row 2)                       x3 part 1
+   15  STREAM       7 (tile 0,1 row 1)                       -
+   16  STREAM       6 (tile 0,1 row 0)                       -               row 0
+   17  STREAM                              0 (x0 part 0)     -               row 1       add to    row 0 = [9, 6, 3]
+   18  STREAM                              1 (x1 part 0)     x0 part 0 swap  row 2       add to    row 1 = [54, 56, 58]
+   19  STREAM                              2 (x2 part 0)     x1 part 0       row 3       add to    row 2 = [13, 14, 15]
+   20  STREAM                              3 (x3 part 0)     x2 part 0                   add to    row 3 = [2, 4, 6]
+   21  STREAM      11 (tile 1,1 row 2)                       x3 part 0
+   22  STREAM      10 (tile 1,1 row 1)                       -
+   23  STREAM       9 (tile 1,1 row 0)                       -
+   24  STREAM                              4 (x0 part 1)     -                           overwrite row 4 = [56, 0, 0]
+   25  STREAM                              5 (x1 part 1)     x0 part 1 swap              overwrite row 5 = [176, 0, 0]
+   26  STREAM                              6 (x2 part 1)     x1 part 1                   overwrite row 6 = [8, 0, 0]
+   27  STREAM                              7 (x3 part 1)     x2 part 1                   overwrite row 7 = [16, 0, 0]
+   28  DRAIN                                                 x3 part 1
+   29  DRAIN                                                 -
+   30  DRAIN                                                 -               row 4
+   31  DRAIN                                                 -               row 5       add to    row 4 = [0, 0, 0]
+   32  DRAIN                                                 -               row 6       add to    row 5 = [60, 0, 0]
+   33  DRAIN                                                 -               row 7       add to    row 6 = [16, 0, 0]
+   34  DRAIN                                                 -                           add to    row 7 = [8, 0, 0]
+
+Y from the accelerator = [[9, 6, 3, 0], [54, 56, 58, 60], [13, 14, 15, 16], [2, 4, 6, 8]]
+equals matmul_int8: True
+cycles = 35, (T-1) max(M, 3N-2) + M + 3N - 2 + 3 = 35
+buffer rows: w_reads 12, i_reads 16, o_reads 8, o_writes 16 

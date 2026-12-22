@@ -1,0 +1,5 @@
+numpy
+matplotlib
+pytest
+cocotb>=2.0
+yowasp-yosys

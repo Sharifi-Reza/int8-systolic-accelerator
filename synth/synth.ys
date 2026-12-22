@@ -1,0 +1,12 @@
+# Maps the current top module to Nangate45. run_area.sh reads the Verilog, sets the top module and
+# its parameters, and then runs this script inside synth/build/<name>/.
+synth -flatten
+dfflibmap -liberty ../cells.lib
+# With -constr, ABC also picks drive strengths and splits nets with a high fan-out with buffers.
+# Without it, one X1 inverter drives the reset of all 2,726 flip-flops of the 8 x 8 array.
+abc -liberty ../cells.lib -constr ../../abc.constr
+opt_clean -purge
+# Only labels that say which module a cell came from. OpenSTA does not know them.
+delete */t:$scopeinfo
+tee -q -o stat.txt stat -liberty ../cells.lib
+write_verilog -noattr netlist.v

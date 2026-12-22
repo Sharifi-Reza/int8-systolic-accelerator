@@ -1,0 +1,122 @@
+Two tiles, A then B, on the Verilog array.
+X = [[1, 2, 3], [4, 5, 6], [-1, 0, 2], [7, -8, 9], [1, 2, 3], [4, 5, 6], [-1, 0, 2]]  (both tiles)
+W of A = [[1, 2, 3], [4, 5, 6], [7, 8, -9]]
+W of B = [[11, 12, 13], [14, 15, 16], [17, 18, 19]]
+Cell: vector, a x w, ps_in->ps_out. '*' = swap flag here, so w comes from the shadow register.
+'.' = no valid vector. 'shadow' = shadow registers during the cycle.
+
+cycle 0   load: row [7, 8, -9] enters at the top
+  row 0 |            .            |            .            |            .            |   shadow   0   0   0
+  row 1 |            .            |            .            |            .            |   shadow   0   0   0
+  row 2 |            .            |            .            |            .            |   shadow   0   0   0
+
+cycle 1   load: row [4, 5, 6] enters at the top
+  row 0 |            .            |            .            |            .            |   shadow   7   8  -9
+  row 1 |            .            |            .            |            .            |   shadow   0   0   0
+  row 2 |            .            |            .            |            .            |   shadow   0   0   0
+
+cycle 2   load: row [1, 2, 3] enters at the top
+  row 0 |            .            |            .            |            .            |   shadow   4   5   6
+  row 1 |            .            |            .            |            .            |   shadow   7   8  -9
+  row 2 |            .            |            .            |            .            |   shadow   0   0   0
+
+cycle 3
+  row 0 | A0   1x1  *   0->1      |            .            |            .            |   shadow   1   2   3
+  row 1 |            .            |            .            |            .            |   shadow   4   5   6
+  row 2 |            .            |            .            |            .            |   shadow   7   8  -9
+
+cycle 4
+  row 0 | A1   4x1      0->4      | A0   1x2  *   0->2      |            .            |   shadow   1   2   3
+  row 1 | A0   2x4  *   1->9      |            .            |            .            |   shadow   4   5   6
+  row 2 |            .            |            .            |            .            |   shadow   7   8  -9
+
+cycle 5
+  row 0 | A2  -1x1      0->-1     | A1   4x2      0->8      | A0   1x3  *   0->3      |   shadow   1   2   3
+  row 1 | A1   5x4      4->24     | A0   2x5  *   2->12     |            .            |   shadow   4   5   6
+  row 2 | A0   3x7  *   9->30     |            .            |            .            |   shadow   7   8  -9
+
+cycle 6
+  row 0 | A3   7x1      0->7      | A2  -1x2      0->-2     | A1   4x3      0->12     |   shadow   1   2   3
+  row 1 | A2   0x4     -1->-1     | A1   5x5      8->33     | A0   2x6  *   3->15     |   shadow   4   5   6
+  row 2 | A1   6x7     24->66     | A0   3x8  *  12->36     |            .            |   shadow   7   8  -9
+
+cycle 7   load: row [17, 18, 19] enters at the top
+  row 0 | A4   1x1      0->1      | A3   7x2      0->14     | A2  -1x3      0->-3     |   shadow   1   2   3
+  row 1 | A3  -8x4      7->-25    | A2   0x5     -2->-2     | A1   5x6     12->42     |   shadow   4   5   6
+  row 2 | A2   2x7     -1->13     | A1   6x8     33->81     | A0   3x-9 *  15->-12    |   shadow   7   8  -9
+
+cycle 8   load: row [14, 15, 16] enters at the top
+  row 0 | A5   4x1      0->4      | A4   1x2      0->2      | A3   7x3      0->21     |   shadow  17  18  19
+  row 1 | A4   2x4      1->9      | A3  -8x5     14->-26    | A2   0x6     -3->-3     |   shadow   1   2   3
+  row 2 | A3   9x7    -25->38     | A2   2x8     -2->14     | A1   6x-9    42->-12    |   shadow   4   5   6
+
+cycle 9   load: row [11, 12, 13] enters at the top
+  row 0 | A6  -1x1      0->-1     | A5   4x2      0->8      | A4   1x3      0->3      |   shadow  14  15  16
+  row 1 | A5   5x4      4->24     | A4   2x5      2->12     | A3  -8x6     21->-27    |   shadow  17  18  19
+  row 2 | A4   3x7      9->30     | A3   9x8    -26->46     | A2   2x-9    -3->-21    |   shadow   1   2   3
+
+cycle 10
+  row 0 | B0   1x11 *   0->11     | A6  -1x2      0->-2     | A5   4x3      0->12     |   shadow  11  12  13
+  row 1 | A6   0x4     -1->-1     | A5   5x5      8->33     | A4   2x6      3->15     |   shadow  14  15  16
+  row 2 | A5   6x7     24->66     | A4   3x8     12->36     | A3   9x-9   -27->-108   |   shadow  17  18  19
+
+cycle 11
+  row 0 | B1   4x11     0->44     | B0   1x12 *   0->12     | A6  -1x3      0->-3     |   shadow  11  12  13
+  row 1 | B0   2x14 *  11->39     | A6   0x5     -2->-2     | A5   5x6     12->42     |   shadow  14  15  16
+  row 2 | A6   2x7     -1->13     | A5   6x8     33->81     | A4   3x-9    15->-12    |   shadow  17  18  19
+
+cycle 12
+  row 0 | B2  -1x11     0->-11    | B1   4x12     0->48     | B0   1x13 *   0->13     |   shadow  11  12  13
+  row 1 | B1   5x14    44->114    | B0   2x15 *  12->42     | A6   0x6     -3->-3     |   shadow  14  15  16
+  row 2 | B0   3x17 *  39->90     | A6   2x8     -2->14     | A5   6x-9    42->-12    |   shadow  17  18  19
+
+cycle 13
+  row 0 | B3   7x11     0->77     | B2  -1x12     0->-12    | B1   4x13     0->52     |   shadow  11  12  13
+  row 1 | B2   0x14   -11->-11    | B1   5x15    48->123    | B0   2x16 *  13->45     |   shadow  14  15  16
+  row 2 | B1   6x17   114->216    | B0   3x18 *  42->96     | A6   2x-9    -3->-21    |   shadow  17  18  19
+
+cycle 14
+  row 0 | B4   1x11     0->11     | B3   7x12     0->84     | B2  -1x13     0->-13    |   shadow  11  12  13
+  row 1 | B3  -8x14    77->-35    | B2   0x15   -12->-12    | B1   5x16    52->132    |   shadow  14  15  16
+  row 2 | B2   2x17   -11->23     | B1   6x18   123->231    | B0   3x19 *  45->102    |   shadow  17  18  19
+
+cycle 15
+  row 0 | B5   4x11     0->44     | B4   1x12     0->12     | B3   7x13     0->91     |   shadow  11  12  13
+  row 1 | B4   2x14    11->39     | B3  -8x15    84->-36    | B2   0x16   -13->-13    |   shadow  14  15  16
+  row 2 | B3   9x17   -35->118    | B2   2x18   -12->24     | B1   6x19   132->246    |   shadow  17  18  19
+
+cycle 16
+  row 0 | B6  -1x11     0->-11    | B5   4x12     0->48     | B4   1x13     0->13     |   shadow  11  12  13
+  row 1 | B5   5x14    44->114    | B4   2x15    12->42     | B3  -8x16    91->-37    |   shadow  14  15  16
+  row 2 | B4   3x17    39->90     | B3   9x18   -36->126    | B2   2x19   -13->25     |   shadow  17  18  19
+
+cycle 17
+  row 0 |            .            | B6  -1x12     0->-12    | B5   4x13     0->52     |   shadow  11  12  13
+  row 1 | B6   0x14   -11->-11    | B5   5x15    48->123    | B4   2x16    13->45     |   shadow  14  15  16
+  row 2 | B5   6x17   114->216    | B4   3x18    42->96     | B3   9x19   -37->134    |   shadow  17  18  19
+
+cycle 18
+  row 0 |            .            |            .            | B6  -1x13     0->-13    |   shadow  11  12  13
+  row 1 |            .            | B6   0x15   -12->-12    | B5   5x16    52->132    |   shadow  14  15  16
+  row 2 | B6   2x17   -11->23     | B5   6x18   123->231    | B4   3x19    45->102    |   shadow  17  18  19
+
+cycle 19
+  row 0 |            .            |            .            |            .            |   shadow  11  12  13
+  row 1 |            .            |            .            | B6   0x16   -13->-13    |   shadow  14  15  16
+  row 2 |            .            | B6   2x18   -12->24     | B5   6x19   132->246    |   shadow  17  18  19
+
+cycle 20
+  row 0 |            .            |            .            |            .            |   shadow  11  12  13
+  row 1 |            .            |            .            |            .            |   shadow  14  15  16
+  row 2 |            .            |            .            | B6   2x19   -13->25     |   shadow  17  18  19
+
+cycle 21
+  row 0 |            .            |            .            |            .            |   shadow  11  12  13
+  row 1 |            .            |            .            |            .            |   shadow  14  15  16
+  row 2 |            .            |            .            |            .            |   shadow  17  18  19
+
+tile A from the Verilog array = [[30, 36, -12], [66, 81, -12], [13, 14, -21], [38, 46, -108], [30, 36, -12], [66, 81, -12], [13, 14, -21]]
+tile A equals matmul_int8: True
+tile B from the Verilog array = [[90, 96, 102], [216, 231, 246], [23, 24, 25], [118, 126, 134], [90, 96, 102], [216, 231, 246], [23, 24, 25]]
+tile B equals matmul_int8: True
+cycles = 21, max(M, 3N-2) + M + 3N - 2 = 21

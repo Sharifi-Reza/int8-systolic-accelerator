@@ -1,0 +1,56 @@
+[timestart] 230000
+[size] 1600 900
+[pos] -1 -1
+*-16.000000 230000
+[sst_expanded] 0
+[signals_width] 300
+@200
+-HOST
+@28
+accel_top.clk
+accel_top.start
+accel_top.busy
+accel_top.done
+@200
+-CONTROLLER (1 LOAD_FIRST, 2 STREAM, 3 DRAIN, 4 DONE)
+@24
+accel_top.u_ctrl.state[2:0]
+accel_top.u_ctrl.t[17:0]
+accel_top.u_ctrl.k[15:0]
+accel_top.u_ctrl.j[15:0]
+@200
+-WEIGHT AND INPUT BUFFER READS
+@28
+accel_top.w_re
+@24
+accel_top.w_raddr[4:0]
+@28
+accel_top.i_re
+@24
+accel_top.i_raddr[4:0]
+@200
+-INTO THE ARRAY
+@28
+accel_top.load_w
+accel_top.valid_in
+accel_top.swap_in
+@200
+-SUMS AND OUTPUT BUFFER
+@28
+accel_top.sum_valid
+accel_top.o_re
+@24
+accel_top.o_raddr[4:0]
+@28
+accel_top.o_we
+accel_top.o_acc
+@24
+accel_top.o_waddr[4:0]
+@200
+-COUNTERS
+@24
+accel_top.cnt_cycles[31:0]
+accel_top.cnt_w_reads[31:0]
+accel_top.cnt_i_reads[31:0]
+accel_top.cnt_o_reads[31:0]
+accel_top.cnt_o_writes[31:0]
